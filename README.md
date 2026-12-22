@@ -1,36 +1,83 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# DevWeek Hackathon
 
-## Getting Started jose
+Plateforme de hackathon pour la DevWeek 2026 au Niger : site de l'événement, inscription des participants et tableau de bord, en français, anglais et espagnol.
 
-First, run the development server:
+**Démo :** https://devweekhackaton.vercel.app
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+![Page d'accueil de la DevWeek](docs/apercu.webp)
+
+## Où en est le projet
+
+| Partie | État |
+|---|---|
+| Site de l'événement et traductions | En ligne |
+| Comptes (e-mail, GitHub, GitLab, Google) | En place, relié à la base |
+| Formulaire d'inscription au hackathon | En place, relié à la base |
+| Tableau de bord (équipes, planning, classement, soumissions) | Interface prête, avec des données d'exemple |
+| Espace de travail (éditeur de code, texte, tableau blanc) | Utilisable seul, sans synchronisation entre membres |
+
+## Stack
+
+Next.js 16, React 19, TypeScript, Tailwind CSS 4, shadcn/ui, Prisma 7, PostgreSQL, Better Auth, next-intl, Zod, React Hook Form, Monaco, TipTap, Excalidraw.
+
+## Architecture
+
+```text
+src/
+  app/[locale]/
+    (auth-standard)/      connexion et création de compte
+    (registration)/       inscription au hackathon
+    (dashboard)/          équipes, planning, soumissions, espace de travail
+  app/actions/            actions serveur (inscription, profil)
+  components/             interface et outils de collaboration
+  lib/                    authentification, base, validation
+  messages/               textes fr, en, es
+  proxy.ts                langue et protection des pages privées
+prisma/schema.prisma      événements, équipes, soumissions, notation, mentorat, ateliers
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Quelques choix :
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Validation partagée :** les schémas Zod de `lib/validations.ts` servent aux formulaires et aux actions serveur.
+- **Connexions à la base :** le pool PostgreSQL est limité à une connexion par instance, car chaque fonction serverless ouvre le sien.
+- **Session :** `proxy.ts` ne la lit que pour les pages privées et les pages de connexion.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Lancer en local
 
-## Learn More
+Prérequis : Node.js 20.19 ou plus récent, et une base PostgreSQL.
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+git clone https://github.com/karaag2/devwekkhackaton.git
+cd devwekkhackaton
+npm install
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Créer un fichier `.env` :
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+DATABASE_URL="postgresql://utilisateur:motdepasse@localhost:5432/devweek"
+BETTER_AUTH_SECRET=""      # chaîne aléatoire longue
+BETTER_AUTH_URL="http://localhost:3000"
+NEXT_PUBLIC_APP_URL="http://localhost:3000"
 
-## Deploy on Vercel
+# Facultatif : connexion par un service tiers
+GITHUB_CLIENT_ID=""
+GITHUB_CLIENT_SECRET=""
+GITLAB_CLIENT_ID=""
+GITLAB_CLIENT_SECRET=""
+GOOGLE_CLIENT_ID=""
+GOOGLE_CLIENT_SECRET=""
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Puis créer les tables et démarrer :
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npx prisma db push
+npm run dev
+```
+
+Le site répond sur http://localhost:3000. La migration présente dans `prisma/migrations` date de la première version sous SQLite, d'où l'usage de `db push` avec PostgreSQL.
+
+## Statut
+
+Prototype en ligne. Rôle exact pendant la DevWeek (projet de concours ou plateforme utilisée) : [à confirmer].
